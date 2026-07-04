@@ -64,6 +64,19 @@ check("restore refuses a different server id", (() => {
     return true;
   }
 })());
+check("deeply nested path refused (depth > 8)", (() => {
+  try {
+    // Construct an object deeper than the max depth of 8
+    let nested = { path: "../escape.txt" };
+    for (let i = 0; i < 9; i++) {
+      nested = { wrapper: nested };
+    }
+    assertPathArgsInScope(nested, scope);
+    return false;
+  } catch (err) {
+    return err.message.includes("recursion limit exceeded");
+  }
+})());
 
 // ---- path-scope enforcement ----
 const allow = (p) => {
