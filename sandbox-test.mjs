@@ -79,6 +79,14 @@ check("nested in-scope path allowed", allow("sub/c.txt") === true);
 check("parent-escape path refused", allow("../evil.txt") === false);
 check("absolute-outside path refused", allow("C:\\Windows\\System32\\x.txt") === false || allow("/etc/passwd") === false);
 check("deep traversal refused", allow("sub/../../escape.txt") === false);
+check("excessively nested arguments refused", (() => {
+  try {
+    assertPathArgsInScope({ a: { b: { c: { d: { e: { f: { g: { h: { i: { path: "../../../../etc/passwd" } } } } } } } } } }, scope);
+    return false;
+  } catch (err) {
+    return err.message.includes("argument tree too deep");
+  }
+})());
 check("nested path arrays refused", (() => {
   try {
     assertPathArgsInScope({ paths: ["a.txt", "../escape.txt"] }, scope);
