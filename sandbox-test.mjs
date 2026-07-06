@@ -64,6 +64,15 @@ check("restore refuses a different server id", (() => {
     return true;
   }
 })());
+check("deeply nested path tree refused", (() => {
+  try {
+    const deepArgs = { a: { b: { c: { d: { e: { f: { g: { h: { i: { path: "../escape.txt" } } } } } } } } } };
+    assertPathArgsInScope(deepArgs, scope);
+    return false;
+  } catch (err) {
+    return err.message.includes("argument tree too deep");
+  }
+})());
 
 // ---- path-scope enforcement ----
 const allow = (p) => {
