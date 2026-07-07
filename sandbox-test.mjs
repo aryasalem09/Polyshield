@@ -87,6 +87,18 @@ check("nested path arrays refused", (() => {
     return true;
   }
 })());
+check("deeply nested argument object refused", (() => {
+  let evilArgs = { path: "/etc/passwd" };
+  for (let i = 0; i < 9; i++) {
+    evilArgs = { nested: evilArgs };
+  }
+  try {
+    assertPathArgsInScope(evilArgs, scope);
+    return false;
+  } catch (err) {
+    return err.message === "Polyshield sandbox: argument tree too deep.";
+  }
+})());
 check("host shell command args refused", (() => {
   try {
     assertPathArgsInScope({ command: "type C:\\Windows\\win.ini" }, scope);
