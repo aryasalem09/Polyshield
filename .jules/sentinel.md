@@ -1,0 +1,4 @@
+## 2025-02-14 - Fix authorization bypass in path traversal sandbox
+**Vulnerability:** A logic flaw in `assertPathArgsInScope` and `remapArgs` caused path scope checking algorithms to silently return without throwing an error when encountering deeply nested arguments (`depth > 8`). This allowed attackers to sneak out-of-scope paths past the sandbox constraints inside deeply nested array structures, leading to a path traversal vulnerability.
+**Learning:** Security checks that traverse arbitrary tree structures must fail closed. When a recursion limit is reached, it should trigger a hard failure rather than a silent exit, because the latter effectively drops security enforcement for the rest of the uninspected payload.
+**Prevention:** Always implement explicit failures (`throw new Error`) when encountering depth limits or unhandled edge cases in validation and sanitization loops.
