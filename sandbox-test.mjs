@@ -95,6 +95,14 @@ check("host shell command args refused", (() => {
     return true;
   }
 })());
+check("deeply nested path arrays refused", (() => {
+  try {
+    assertPathArgsInScope({ a: { a: { a: { a: { a: { a: { a: { a: { a: { a: { path: "../escape.txt" } } } } } } } } } } }, scope);
+    return false;
+  } catch {
+    return true;
+  }
+})());
 check("symlink directory escape refused when supported", (() => {
   const outside = mkdtempSync(join(tmpdir(), "ps-outside-"));
   writeFileSync(join(outside, "secret.txt"), "secret\n");
