@@ -64,6 +64,14 @@ check("restore refuses a different server id", (() => {
     return true;
   }
 })());
+check("deeply nested path refused (depth limit fail closed)", (() => {
+  try {
+    assertPathArgsInScope({ a: { b: { c: { d: { e: { f: { g: { h: { i: { path: "../escape.txt" } } } } } } } } } }, scope);
+    return false;
+  } catch {
+    return true;
+  }
+})());
 
 // ---- path-scope enforcement ----
 const allow = (p) => {
