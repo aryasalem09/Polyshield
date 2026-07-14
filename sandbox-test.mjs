@@ -95,6 +95,16 @@ check("host shell command args refused", (() => {
     return true;
   }
 })());
+check("deeply nested arguments fail closed in scope check", (() => {
+  let obj = { path: "../escape.txt" };
+  for(let i=0; i<10; i++) obj = { nested: obj };
+  try {
+    assertPathArgsInScope(obj, scope);
+    return false;
+  } catch(e) {
+    return e.message.includes("argument tree too deep");
+  }
+})());
 check("symlink directory escape refused when supported", (() => {
   const outside = mkdtempSync(join(tmpdir(), "ps-outside-"));
   writeFileSync(join(outside, "secret.txt"), "secret\n");
