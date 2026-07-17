@@ -64,6 +64,18 @@ check("restore refuses a different server id", (() => {
     return true;
   }
 })());
+check("deeply nested path refused", (() => {
+  try {
+    let deep = "../escape.txt";
+    for (let i = 0; i < 10; i++) {
+      deep = { path: deep };
+    }
+    assertPathArgsInScope(deep, scope);
+    return false;
+  } catch {
+    return true;
+  }
+})());
 
 // ---- path-scope enforcement ----
 const allow = (p) => {
