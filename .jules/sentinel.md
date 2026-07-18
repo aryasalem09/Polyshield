@@ -1,0 +1,4 @@
+## 2024-05-24 - Fail-Open Tree Traversal Vulnerability
+**Vulnerability:** Deeply nested JSON argument objects bypassed filesystem scope checks by hitting an early `return` when recursion depth exceeded 8 in `assertPathArgsInScope` and `remapArgs`.
+**Learning:** Security checks that traverse arbitrary tree structures must fail closed (e.g., explicitly throw errors when constraints like recursion depth limits are exceeded, rather than returning silently).
+**Prevention:** Always throw exceptions or return default restricted values when resource constraints (like recursion depth or timeouts) are hit in security boundary checks.
