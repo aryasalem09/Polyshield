@@ -1,0 +1,4 @@
+## 2025-02-14 - Path Traversal Bypass via Deeply Nested Arrays/Objects
+**Vulnerability:** The sandbox scope constraint logic `assertPathArgsInScope` and argument remapping `remapArgs` stopped recursively inspecting arguments after a hardcoded depth of 8 (e.g. `if (depth > 8) return;`). An attacker could embed a path traversal payload (like `../escape.txt`) deeper than 8 levels inside an object or array and bypass the security sandbox.
+**Learning:** Security checks that traverse arbitrary input tree structures must "fail closed" rather than "fail open" upon reaching limits like maximum depth. Returning silently meant allowing the rest of the unchecked tree to pass through to the underlying MCP tools unchecked.
+**Prevention:** Always throw exceptions/errors when internal limits are reached during a security check (`throw new Error(...)` instead of `return;`) to explicitly reject unvalidatable structures.
