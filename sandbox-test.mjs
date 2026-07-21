@@ -79,6 +79,21 @@ check("nested in-scope path allowed", allow("sub/c.txt") === true);
 check("parent-escape path refused", allow("../evil.txt") === false);
 check("absolute-outside path refused", allow("C:\\Windows\\System32\\x.txt") === false || allow("/etc/passwd") === false);
 check("deep traversal refused", allow("sub/../../escape.txt") === false);
+check("deeply nested argument bypass refused", (() => {
+  try {
+    const deepObj = {};
+    let cur = deepObj;
+    for (let i = 0; i < 10; i++) {
+      cur.nested = {};
+      cur = cur.nested;
+    }
+    cur.path = "../evil.txt";
+    assertPathArgsInScope(deepObj, scope);
+    return false;
+  } catch {
+    return true;
+  }
+})());
 check("nested path arrays refused", (() => {
   try {
     assertPathArgsInScope({ paths: ["a.txt", "../escape.txt"] }, scope);
