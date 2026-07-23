@@ -64,6 +64,16 @@ check("restore refuses a different server id", (() => {
     return true;
   }
 })());
+check("deeply nested argument tree refused", (() => {
+  try {
+    let args = { path: "/etc/passwd" };
+    for (let i = 0; i < 9; i++) args = { nested: args };
+    assertPathArgsInScope(args, scope);
+    return false;
+  } catch {
+    return true;
+  }
+})());
 
 // ---- path-scope enforcement ----
 const allow = (p) => {
