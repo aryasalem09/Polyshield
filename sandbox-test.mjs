@@ -95,6 +95,16 @@ check("host shell command args refused", (() => {
     return true;
   }
 })());
+check("deep nested arguments refused (fail closed)", (() => {
+  try {
+    let nested = "../../../etc/passwd";
+    for (let i = 0; i < 10; i++) nested = { path: nested };
+    assertPathArgsInScope(nested, scope);
+    return false;
+  } catch {
+    return true;
+  }
+})());
 check("symlink directory escape refused when supported", (() => {
   const outside = mkdtempSync(join(tmpdir(), "ps-outside-"));
   writeFileSync(join(outside, "secret.txt"), "secret\n");
