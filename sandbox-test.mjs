@@ -87,6 +87,16 @@ check("nested path arrays refused", (() => {
     return true;
   }
 })());
+check("deeply nested arguments fail closed", (() => {
+  try {
+    let deepObj = { path: "../escape.txt" };
+    for (let i = 0; i < 9; i++) deepObj = { nested: deepObj };
+    assertPathArgsInScope(deepObj, scope);
+    return false;
+  } catch {
+    return true;
+  }
+})());
 check("host shell command args refused", (() => {
   try {
     assertPathArgsInScope({ command: "type C:\\Windows\\win.ini" }, scope);
