@@ -1,0 +1,4 @@
+## 2024-05-18 - [Critical] Path Scope Enforcement Bypass via Deep Nesting
+**Vulnerability:** The sandbox path argument traversal function `walk` (used in `assertPathArgsInScope` and `remapArgs`) silently aborted and returned when the object depth exceeded 8 (`if (depth > 8) return;`).
+**Learning:** Returning silently from a depth-limited validation allows attackers to bypass security checks entirely by heavily nesting malicious path payloads within objects or arrays, which the underlying tool might still process correctly if it performs its own deep traversal without depth restrictions.
+**Prevention:** Always fail closed on security-critical constraints. If an arbitrary data structure exceeds the maximum inspectable size or depth, explicitly throw an error and refuse execution rather than assuming it's safe.
